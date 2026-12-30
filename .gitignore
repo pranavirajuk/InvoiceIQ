@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Database and uploaded invoices
+*.db
+*.sqlite
+backend/uploads/
+
+# Node
+node_modules/
+dist/
+
+# System
+.DS_Store
