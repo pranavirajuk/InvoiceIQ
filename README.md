@@ -1,238 +1,155 @@
-# InvoiceIQ — AI-Powered Invoice Processing & Verification
+# InvoiceIQ: AI-Powered Invoice Processing and Verification
+### Built by Pranavi
 
-InvoiceIQ is an invoice intelligence and verification platform designed for accounts payable teams, with a focus on improving the accuracy, transparency, and efficiency of invoice processing.
+## The problem, in my words
 
-The application extracts information from PDF invoices, validates financial details, identifies potential duplicates, checks invoices against purchase orders, and assigns rule-based risk scores. It also provides a human-in-the-loop verification workflow so that users can review extracted information, correct errors, and maintain an audit trail of verification activity.
+Accounts payable teams receive invoices from multiple vendors and need to check whether the information is accurate before processing them.
 
-## Table of Contents
+This involves extracting invoice details, checking totals and taxes, comparing invoices against purchase orders, identifying duplicate submissions, and maintaining records of corrections.
 
-- [Overview](#overview)
-- [Problem Statement](#problem-statement)
-- [Key Features](#key-features)
-- [Application Workflow](#application-workflow)
-- [System Architecture](#system-architecture)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Installation and Setup](#installation-and-setup)
-- [Using the Application](#using-the-application)
-- [Validation and Risk Assessment](#validation-and-risk-assessment)
-- [Current Limitations](#current-limitations)
-- [Future Enhancements](#future-enhancements)
+Doing these checks manually can be time-consuming and increases the possibility of data-entry errors and missed inconsistencies.
 
-## Overview
+I understood the problem as more than just extracting text from a PDF. The system also needs to help a reviewer decide which information can be trusted, identify potential issues, and keep a record of what was checked.
 
-Accounts payable teams handle large numbers of invoices from different vendors. Manually reviewing each invoice can be time-consuming and may lead to data-entry errors, duplicate payments, incorrect totals, and delays in processing.
+My goal was to build a system that automates the initial analysis while keeping a human reviewer involved in the final verification process.
 
-InvoiceIQ addresses these challenges by combining PDF text extraction, structured data processing, validation rules, duplicate detection, purchase order matching, and manual verification in one interface.
+## Questions I asked (and the answers), and questions I'd still ask
 
-The application is built around a human-review model: extracted information and risk indicators support the reviewer, while final verification remains under human control.
+### Questions I worked through
 
-## Problem Statement
+**1. What information does an accounts payable reviewer need from an invoice?**
 
-Traditional invoice processing often involves:
+The system needs to identify the vendor, invoice number, invoice date, due date, purchase order number, subtotal, tax amounts, grand total, and available line items.
 
-- Manually entering invoice and vendor information.
-- Checking invoice totals and tax calculations.
-- Comparing invoices with purchase orders.
-- Identifying duplicate submissions.
-- Tracking corrections and verification activity.
-- Maintaining records for accountability and auditing.
+**2. How can the system identify an incorrect invoice?**
 
-These tasks can become difficult to manage as invoice volume increases.
+I implemented financial validation to compare the subtotal and tax amounts against the stated grand total. I also added checks for duplicate invoices and missing information.
 
-**Objective:** Build a centralized system that automates initial invoice analysis, highlights potential inconsistencies, and supports reliable human verification before further processing.
+**3. How should duplicate invoices be handled?**
 
-## Key Features
+The system checks for matching invoice information and identical uploaded files. A potential duplicate is flagged and assigned additional risk rather than silently discarded.
 
-### 1. PDF Invoice Upload and Data Extraction
+**4. Should the system automatically approve invoices?**
 
-- Upload PDF invoices through the web interface.
-- Extract selectable text from PDF documents.
-- Identify important invoice fields, including:
-  - Vendor name
-  - Invoice number
-  - Invoice date
-  - Due date
-  - Purchase order number
-  - Subtotal
-  - Tax amounts
-  - Grand total
-- Extract available invoice line items.
-- Store processed invoice information for later review.
+No. I chose a human-in-the-loop workflow because incorrect extraction or validation decisions could affect financial processing. Reviewers can verify fields and save corrections.
 
-### 2. Financial Validation
+**5. How can purchase order consistency be checked?**
 
-InvoiceIQ checks whether the extracted financial information is internally consistent.
+The application maintains a purchase order register and checks whether an invoice's purchase order reference exists in the stored records.
 
-- Compares subtotal and tax amounts against the invoice total.
-- Identifies mismatches between calculated and stated totals.
-- Displays validation results to support manual review.
+### Questions I would still ask
 
-### 3. Duplicate Invoice Detection
+- What invoice formats and vendor-specific layouts are most common in the actual accounts payable workflow?
+- Are there additional tax rules or financial approval policies that need to be enforced?
+- Should purchase order matching also compare quantities, unit prices, and individual line items?
+- What access permissions and audit requirements apply to different employees?
+- What level of extraction accuracy is required before the system can be used in a real financial environment?
 
-The system checks for potential duplicate invoices using file and invoice-identification information.
+These answers would help determine how the system should be adapted for a real organisation.
 
-- Detects previously submitted identical files.
-- Checks for matching invoice identity details.
-- Identifies the previously stored invoice when a duplicate is detected.
-- Assigns additional risk to duplicate submissions.
+## Assumptions I made
 
-### 4. Purchase Order Matching
+- The initial users are accounts payable employees who review vendor invoices.
+- Uploaded invoices are PDF documents.
+- The initial version processes PDFs containing selectable text.
+- Purchase order information is available in the application's purchase order register.
+- Financial validation can initially be performed using deterministic rules.
+- A duplicate invoice should be flagged for review rather than automatically rejected.
+- Human verification is required before invoice information is considered reviewed.
+- The application is a demonstration system, not a production payment platform.
 
-InvoiceIQ includes a purchase order register.
+I deliberately kept the first version focused on invoice extraction, validation, review, and traceability instead of attempting to build a complete accounts payable or payment system.
 
-- View stored purchase orders.
-- Add purchase order information through the application.
-- Compare an invoice's purchase order reference against stored records.
-- Identify purchase order references that cannot be matched.
+## What I built and how to run it
 
-### 5. Rule-Based Risk Assessment
+### What I built
 
-The system calculates a risk score based on detected invoice issues.
+InvoiceIQ is a web-based invoice processing and verification application.
 
-Potential risk factors include:
+**1. Invoice upload and extraction**
+- Upload PDF invoices.
+- Extract selectable text from the documents.
+- Identify invoice details and available line items.
+- Store extracted information for subsequent review.
 
-- Duplicate invoice detection.
-- Financial validation failures.
-- Missing required invoice information.
-- Missing or unextractable line items.
+**2. Financial validation**
+- Check whether subtotal plus tax matches the stated invoice total.
+- Identify financial inconsistencies.
 
-Invoices are assigned a risk level to help reviewers prioritize their attention.
+**3. Duplicate detection**
+- Detect identical uploaded files and matching invoice identity information.
+- Flag potential duplicates for human review.
 
-Risk assessment is rule-based and is intended to support human decision-making, not replace it.
+**4. Purchase order management**
+- Maintain a purchase order register.
+- Add and view purchase order records.
+- Check invoice purchase order references against stored records.
 
-### 6. Human-in-the-Loop Verification
+**5. Risk assessment**
+- Calculate a rule-based risk score.
+- Consider duplicate invoices, financial mismatches, missing fields, and missing line items.
+- Display risk levels to help prioritise review.
 
-Reviewers can inspect extracted invoice fields and verify their correctness.
+**6. Human verification**
+- Review extracted invoice fields.
+- Mark fields as correct.
+- Enter and save corrected values.
+- View the original PDF alongside the extracted information.
 
-- Mark extracted fields as correct.
-- Enter corrected values when information is inaccurate.
-- Save corrections to the system.
-- Review the invoice's original PDF alongside its extracted information.
+**7. Accuracy tracking and audit trail**
+- Track verified and incorrect fields.
+- Calculate accuracy and error-rate metrics.
+- Record verification and correction activity.
 
-No automatic invoice approval or payment is performed.
+### Technology stack
 
-### 7. Accuracy Tracking
-
-The application tracks verification activity and provides accuracy-related metrics, including:
-
-- Number of verified fields.
-- Correctly verified fields.
-- Incorrect fields.
-- Error rate.
-- Calculated accuracy rate.
-
-These metrics help demonstrate the quality of extracted information based on human verification.
-
-### 8. Audit Trail
-
-Verification activity is recorded to support traceability.
-
-The audit trail helps reviewers understand which invoice fields were reviewed and what corrections were made.
-
-### 9. Invoice Dashboard and Register
-
-The frontend provides a centralized interface for:
-
-- Viewing invoice processing information.
-- Reviewing extracted invoice details.
-- Accessing previously processed invoices.
-- Managing purchase orders.
-- Monitoring verification accuracy.
-- Reviewing risk indicators and audit activity.
-
-## Application Workflow
-
-1. **Upload:** The user selects and uploads a PDF invoice.
-2. **Extract:** The backend extracts selectable text from the PDF.
-3. **Structure:** Invoice fields and available line items are identified.
-4. **Validate:** Financial values are checked for consistency.
-5. **Detect:** The system checks for duplicate invoices and purchase order references.
-6. **Assess:** A rule-based risk score is calculated.
-7. **Review:** The user examines the extracted fields and original PDF.
-8. **Verify:** The user confirms correct fields or submits corrections.
-9. **Track:** Verification metrics and audit records are updated.
-
-## System Architecture
-
-InvoiceIQ uses a frontend-backend architecture.
-
-### Frontend
-
-The React application provides the user interface for invoice upload, invoice review, purchase order management, and accuracy monitoring.
-
-It communicates with the backend through HTTP API requests.
-
-### Backend
-
-The FastAPI backend handles:
-
-- PDF upload and text extraction.
-- Invoice information extraction.
-- Financial validation.
-- Duplicate detection.
-- Purchase order matching.
-- Risk scoring.
-- Field verification and correction.
-- Accuracy calculations.
-- Audit logging.
-
-### Database
-
-SQLite is used to store application information, including invoice records, purchase orders, verification records, and audit logs.
-
-### Architecture Overview
-
-```text
-             USER
-               |
-               v
-       REACT FRONTEND
-               |
-        HTTP API Requests
-               |
-               v
-        FASTAPI BACKEND
-               |
-       +-------+--------+
-       |       |        |
-       v       v        v
-     PDF    Validation  Risk &
-   Extraction  Rules   Duplicate
-       |       |        Detection
-       +-------+--------+
-               |
-               v
-        SQLITE DATABASE
-               |
-       +-------+--------+
-       |       |        |
-       v       v        v
-    Invoices  Purchase  Verification
-              Orders    & Audit Logs
-               |
-               v
-        REVIEW DASHBOARD
-```
-
-## Technology Stack
-
-| Layer | Technology |
+| Component | Technology |
 |---|---|
 | Frontend | React |
 | Frontend tooling | Vite |
 | Backend | Python, FastAPI |
-| API communication | HTTP / REST |
 | Database | SQLite |
 | PDF processing | PyPDF |
-| Interface icons | Lucide React |
-| Styling | CSS |
+| API communication | HTTP / REST |
+| Icons | Lucide React |
 
-## Project Structure
+### Architecture
+
+```text
+                 User
+                  |
+                  v
+            React Frontend
+                  |
+             HTTP Requests
+                  |
+                  v
+            FastAPI Backend
+                  |
+       +----------+-----------+
+       |          |           |
+       v          v           v
+   PDF Text   Validation   Duplicate &
+  Extraction    Rules       PO Checks
+       |          |           |
+       +----------+-----------+
+                  |
+                  v
+             SQLite Database
+                  |
+       +----------+-----------+
+       |          |           |
+       v          v           v
+    Invoices  Verification   Audit Logs
+                  |
+                  v
+             Review Dashboard
+```
+
+### Project structure
 
 ```text
 InvoiceIQ/
-│
 ├── backend/
 │   ├── app/
 │   │   ├── __init__.py
@@ -254,153 +171,160 @@ InvoiceIQ/
 └── README.md
 ```
 
-## Installation and Setup
+### Installation and setup
 
-### Prerequisites
-
-Make sure the following are installed:
-
+**Prerequisites**
 - Python 3
 - Node.js and npm
 - Git
 
-### 1. Clone the Repository
+**1. Clone the repository**
 
 ```bash
 git clone https://github.com/pranavirajuk/InvoiceIQ.git
 cd InvoiceIQ
 ```
 
-### 2. Set Up the Backend
-
-Navigate to the backend directory:
+**2. Start the backend**
 
 ```bash
 cd backend
-```
-
-Create a virtual environment:
-
-```bash
 python3 -m venv .venv
-```
-
-Activate it on macOS/Linux:
-
-```bash
 source .venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
-```
-
-Start the FastAPI server:
-
-```bash
 uvicorn app.main:app --reload
 ```
 
-The backend will be available at:
+Backend URL: `http://127.0.0.1:8000`
 
-`http://127.0.0.1:8000`
+API documentation: `http://127.0.0.1:8000/docs`
 
-Interactive API documentation:
+**3. Start the frontend**
 
-`http://127.0.0.1:8000/docs`
-
-### 3. Set Up the Frontend
-
-Open a second terminal window and navigate to the frontend directory:
+Open a second terminal:
 
 ```bash
 cd InvoiceIQ/frontend
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-The frontend will be available at:
+Frontend URL: `http://127.0.0.1:5173`
 
-`http://127.0.0.1:5173`
+Keep both servers running and open the frontend URL in your browser.
 
-### 4. Run the Application
+## How I checked it works
 
-Keep both backend and frontend servers running.
+I tested the application using sample PDF invoices and checked the results through the frontend and backend.
 
-Open `http://127.0.0.1:5173` in your browser to access InvoiceIQ.
+### 1. Invoice extraction
 
-## Using the Application
+Uploaded a sample invoice and checked whether the system extracted the vendor, invoice number, purchase order reference, subtotal, taxes, grand total, and line items.
 
-1. Open the InvoiceIQ dashboard.
-2. Upload a PDF invoice.
-3. Wait for invoice analysis to complete.
-4. Review the extracted invoice information.
-5. Check financial validation and risk indicators.
-6. Compare the invoice against the purchase order register.
-7. Verify extracted fields or enter corrections.
-8. Review the invoice register and audit information.
-9. Use the accuracy dashboard to monitor verification results.
+The sample invoice contained:
 
-## Validation and Risk Assessment
-
-InvoiceIQ uses deterministic validation and risk rules.
-
-The risk assessment considers duplicate detection, financial inconsistencies, missing information, and unavailable line items.
-
-The risk score is capped at 100.
-
-| Risk factor | Risk contribution |
+| Field | Extracted value |
 |---|---:|
-| Duplicate detected | +50 |
-| Financial total mismatch | +30 |
-| Missing required fields | +10 per field, capped at +30 |
-| No line items extracted | +10 |
+| Vendor | NORTHSTAR OFFICE SUPPLIES |
+| Invoice number | NS-2026-1048 |
+| Purchase order | PO-CC-7712 |
+| Subtotal | ₹50,300 |
+| CGST | ₹4,527 |
+| SGST | ₹4,527 |
+| Total | ₹59,354 |
 
-The final score is capped at 100. The backend assigns risk levels based on the resulting score.
+The extracted financial values were consistent:
 
-The purpose of these checks is to identify invoices that may require additional attention.
+₹50,300 + ₹4,527 + ₹4,527 = ₹59,354.
 
-## Current Limitations
+### 2. Duplicate detection
 
-- PDF extraction currently relies on selectable text. Scanned image-only invoices are not supported because OCR has not yet been implemented.
-- Invoice field extraction depends on the text and layout of the uploaded document.
-- Risk assessment uses predefined rules rather than a trained fraud-detection model.
-- Purchase order matching depends on purchase order information available in the application's database.
-- Human review is required; the application does not automatically approve invoices or initiate payments.
-- The application is currently configured as a local demonstration using SQLite.
+Uploaded the same invoice again.
 
-## Future Enhancements
+**Observed result:** The system detected a duplicate and identified the previously stored invoice. The duplicate contributed 50 points to the risk score.
 
-Potential improvements include:
+### 3. Purchase order matching
 
-- OCR support for scanned invoices.
-- More robust extraction for invoices with different layouts.
-- AI-assisted invoice classification and anomaly detection.
-- Advanced vendor validation.
-- More comprehensive purchase order and line-item matching.
-- Role-based access control for accounts payable teams.
-- Exportable reports and analytics.
-- Production database integration and secure cloud deployment.
-- Automated notifications for invoices requiring review.
+Tested an invoice containing the existing purchase order reference `PO-CC-7712`.
 
-## Project Goal
+Then tested another invoice containing `PO-CC-9999`, which was not present in the purchase order register.
 
-InvoiceIQ demonstrates how document processing, validation rules, risk indicators, and human verification can work together to improve invoice review workflows.
+**Observed result:** The first reference matched the stored purchase order, while the second was displayed as a purchase order not found warning.
 
-The goal is not simply to extract invoice information, but to make the review process more structured, transparent, and accountable.
+### 4. Human verification and corrections
 
----
+Tested the correction workflow by changing the extracted vendor name to:
 
-**Repository:** [https://github.com/pranavirajuk/InvoiceIQ](https://github.com/pranavirajuk/InvoiceIQ)
+`NORTHSTAR OFFICE SUPPLIES LTD`
+
+Saved the correction and checked the invoice register.
+
+**Observed result:** The corrected vendor information appeared in the invoice register.
+
+### 5. Accuracy tracking
+
+Tested the verification metrics by marking fields as correct and incorrect.
+
+**Observed result:** The dashboard updated the verified-field count and error-rate metrics based on the recorded verification activity.
+
+### 6. PDF preview and audit activity
+
+Opened an invoice from the application and checked the original PDF preview. Also checked that verification activity was recorded in the audit trail.
+
+**Observed result:** The original PDF could be viewed within the application, and audit activity was available for review.
+
+These tests demonstrate the implemented workflows. They do not establish production-level extraction accuracy or guarantee detection of every possible fraudulent invoice.
+
+## How I used AI tools
+
+I used AI assistance during development as a supporting tool for problem-solving and implementation.
+
+AI tools helped me:
+
+- Explore approaches for structuring the invoice processing workflow.
+- Understand and troubleshoot Python, FastAPI, React, and SQL-related issues.
+- Refine parts of the frontend and backend implementation.
+- Identify possible validation and duplicate-detection scenarios.
+- Review implementation decisions and improve the project documentation.
+
+I used the tools iteratively: I reviewed suggested code, integrated changes, ran the application, tested different invoice scenarios, and corrected issues when the observed behaviour did not match expectations.
+
+The implementation was not treated as correct simply because an AI tool suggested it. I checked important workflows using sample invoices and actual application behaviour.
+
+## What I'd do next with more time
+
+If I had additional development time, I would prioritise:
+
+**1. OCR support**
+
+Add OCR so that scanned invoices and image-based PDFs can also be processed.
+
+**2. Improved extraction accuracy**
+
+Support different invoice layouts and improve extraction reliability across vendors.
+
+**3. Advanced purchase order matching**
+
+Compare invoice line items, quantities, unit prices, and totals against purchase orders rather than checking only the purchase order reference.
+
+**4. Stronger anomaly detection**
+
+Introduce more advanced checks for unusual invoice amounts, vendor inconsistencies, and suspicious patterns.
+
+**5. Security and access control**
+
+Add authentication, role-based permissions, and stronger protection for financial documents.
+
+**6. Production-ready storage**
+
+Move from the local SQLite demonstration setup to a production database and secure document storage.
+
+**7. More comprehensive testing**
+
+Build an evaluation dataset and measure extraction accuracy, duplicate-detection performance, and validation reliability across different invoice formats.
+
+## Demo
+
+**Repository:** https://github.com/pranavirajuk/InvoiceIQ
+
+
